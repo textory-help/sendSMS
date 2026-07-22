@@ -26,7 +26,10 @@ The HTTP status code and the `error.code` string together identify the error.
 | `unsupported_country` | Web/Kakao sent to non-KR number. | Use `/messages/phone` for non-KR. |
 | `sender_not_registered` | Web/Kakao sender not approved. | Register at dashboard; wait for carrier approval. |
 | `contents_too_long` | Body exceeds 2000 bytes (LMS max). | Split messages or use MMS. |
-| `attachment_too_large` | MMS image > 300 KB or invalid format. | Compress or convert to JPG/PNG. |
+| `unsupported_file_type` | Attachment is not JPG. | Convert to JPG (`image/jpeg`) — only JPG is accepted. |
+| `attachments_too_large` | Combined attachments exceed 1 MB. | Compress; total across all files must be ≤ 1 MB. |
+| `too_many_attachments` | More than 3 attachments. | Send at most 3 images per message. |
+| `invalid_attachment` | Attachment `url` missing, or an external URL. | Upload via `POST /openapi/v1/attachments` and pass the returned `url`. |
 | `invalid_reserved_at` | Past time or > 90 days ahead. | Use future ISO 8601 within 90 days. |
 | `invalid_template` | Kakao `templateCode` not approved. | Check Kakao Business Center. |
 | `variables_mismatch` | Kakao template variables don't match the approved template. | Align body to approved template. |

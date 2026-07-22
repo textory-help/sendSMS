@@ -100,6 +100,7 @@ Import [`postman/textory-sendsms.postman_collection.json`](./postman/textory-sen
 | `POST` | `/openapi/v1/messages/phone` | Send via paired phone (any region) |
 | `POST` | `/openapi/v1/messages/web` | Send via web gateway (KR only) |
 | `POST` | `/openapi/v1/messages/kakao` | Send KakaoTalk AlimTalk (KR only) |
+| `POST` | `/openapi/v1/attachments` | Upload JPG images for MMS (≤ 3 files, ≤ 1 MB) |
 | `GET`  | `/openapi/v1/messages/{id}` | Get message status |
 | `GET`  | `/openapi/v1/senders` | List registered sender numbers |
 | `GET`  | `/openapi/v1/account/balance` | Current credit balance |

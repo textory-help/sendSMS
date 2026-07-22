@@ -135,5 +135,5 @@ curl https://openapi.textory.io/openapi/v1/account/balance \
 - **국가**: 한국 전용. `+82` 가 아닌 번호는 거부됨
 - **요청당 수신자**: 50명. 대량 발송은 여러 번 호출로 분할 — API 서버 순간 부하 방지용 상한
 - **LMS 본문**: 2000 bytes
-- **MMS 이미지**: 3장 × 300KB, JPG/PNG
+- **MMS 이미지**: 최대 3장, 합계 ≤ 1 MB, JPG 만
 - **Rate limit**: 키별 대시보드에서 설정 가능

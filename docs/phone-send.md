@@ -41,7 +41,7 @@ Content-Type: application/json
 | `contents` | string | ✅ | UTF-8, up to 2000 chars |
 | `title` | string | ❌ | For LMS/MMS (>80 bytes) |
 | `contentsType` | enum | ❌ | `sms`, `lms`, `mms` — omit for auto |
-| `attachments[]` | array | ❌ | MMS image URLs (max 3, HTTPS, public) |
+| `attachments[]` | array | ❌ | MMS images — upload via `POST /openapi/v1/attachments` first, then pass the returned `url`. Max 3, combined ≤ 1 MB, JPG only. External URLs are rejected. |
 | `reservedAt` | ISO 8601 | ❌ | Schedule delivery; max 90 days ahead |
 | `clientId` | string | recommended | Idempotency key (UUID recommended) |
 

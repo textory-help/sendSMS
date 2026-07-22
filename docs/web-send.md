@@ -139,5 +139,5 @@ an opt-out number. Textory does not auto-insert these. You are responsible for c
 - **Country:** Korea only. Non-`+82` recipients are rejected.
 - **Recipients per request:** 50. For larger sends, split into multiple API calls — this per-request cap protects the API server from sudden load spikes.
 - **LMS body:** 2000 bytes.
-- **MMS images:** 3 × 300KB, JPG/PNG.
+- **MMS images:** up to 3 files, combined ≤ 1 MB, JPG only.
 - **Rate limits:** configurable per API key on the dashboard.

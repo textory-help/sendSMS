@@ -9,14 +9,16 @@ export TEXTORY_API_KEY=sk_live_xxxxxxxxxxxxxxxxxxxxxx
 
 npm run phone     # send via paired phone (global)
 npm run web       # send via Korean web gateway (requires TEXTORY_SENDER)
+npm run mms       # send an MMS image via web gateway (requires TEXTORY_SENDER)
 npm run balance   # check credit balance
 ```
 
 ## Files
 
-- `client.js` — reusable client with automatic idempotent retries.
+- `client.js` — reusable client with automatic idempotent retries + `uploadAttachments()` for MMS.
 - `send-phone.js` — global Phone channel example.
 - `send-web.js` — Korean Web channel example.
+- `send-mms.js` — MMS (image) example: upload → send. `node send-mms.js ./photo.jpg`
 - `get-balance.js` — account balance query.
 
 ## Using the client in your app

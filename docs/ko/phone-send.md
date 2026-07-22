@@ -40,7 +40,7 @@ Content-Type: application/json
 | `contents` | string | ✅ | UTF-8, 최대 2000자 |
 | `title` | string | ❌ | LMS/MMS (>80 bytes) 용 제목 |
 | `contentsType` | enum | ❌ | `sms`, `lms`, `mms` — 미지정 시 자동 판별 |
-| `attachments[]` | array | ❌ | MMS 이미지 URL (최대 3개, HTTPS, 공개) |
+| `attachments[]` | array | ❌ | MMS 이미지 — 먼저 `POST /openapi/v1/attachments` 로 업로드 후 반환된 `url` 전달. 최대 3개, 합계 ≤ 1 MB, JPG 만. 외부 URL 은 거부됨 |
 | `reservedAt` | ISO 8601 | ❌ | 예약 발송, 최대 90일 이후 |
 | `clientId` | string | 권장 | 멱등 키 (UUID 권장) |
 

@@ -65,6 +65,31 @@ class TextoryClient:
         body.update({"senderKey": sender_key, "templateCode": template_code})
         return self._post_with_retry("/openapi/v1/messages/kakao", self._with_client_id(body))
 
+    # ---- Attachments (MMS images) ----
+
+    def upload_attachments(self, file_paths: "list[str] | str") -> dict:
+        """Upload 1-3 JPG images for MMS. Returns {"data": {"attachments": [{"url", ...}]}}.
+
+        Pass the returned url values into send_phone/send_web attachments=[{"url": ...}].
+        JPG only, max 3 files, combined <= 1 MB.
+        """
+        paths = [file_paths] if isinstance(file_paths, str) else list(file_paths)
+        if not 1 <= len(paths) <= 3:
+            raise ValueError("upload_attachments accepts 1 to 3 JPG files")
+        files = [("file", (os.path.basename(p), open(p, "rb"), "image/jpeg")) for p in paths]
+        try:
+            # multipart: send only the Authorization header, let requests set the boundary.
+            r = self._session.post(
+                self._base_url + "/openapi/v1/attachments",
+                files=files,
+                headers={"Content-Type": None},
+                timeout=self._timeout,
+            )
+        finally:
+            for _, (_, fh, _ct) in files:
+                fh.close()
+        return self._unwrap(r)
+
     # ---- Read endpoints ----
 
     def get_message(self, message_id: str) -> dict:

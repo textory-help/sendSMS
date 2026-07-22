@@ -8,6 +8,8 @@
 
 import axios from 'axios';
 import { v4 as uuidv4 } from 'uuid';
+import fs from 'node:fs';
+import path from 'node:path';
 
 const DEFAULT_BASE_URL = 'https://openapi.textory.io';
 const MAX_RETRIES = 3;
@@ -19,14 +21,46 @@ export class TextoryClient {
    */
   constructor(apiKey, opts = {}) {
     if (!apiKey) throw new Error('TEXTORY_API_KEY is required');
+    this.apiKey = apiKey;
+    this.baseURL = opts.baseURL || DEFAULT_BASE_URL;
     this.http = axios.create({
-      baseURL: opts.baseURL || DEFAULT_BASE_URL,
+      baseURL: this.baseURL,
       timeout: opts.timeoutMs || 30_000,
       headers: {
         Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
       },
     });
+  }
+
+  /**
+   * Upload 1–3 JPG images for MMS. Returns { data: { attachments: [{ url, ... }] } }.
+   * Pass the returned `url` values into sendPhone/sendWeb `attachments[]` to send MMS.
+   * JPG only, max 3 files, combined <= 1 MB. Uses native fetch (Node 18+).
+   * @param {string[]} filePaths - Local paths to .jpg files.
+   */
+  async uploadAttachments(filePaths) {
+    const paths = Array.isArray(filePaths) ? filePaths : [filePaths];
+    if (paths.length === 0 || paths.length > 3) {
+      throw new Error('uploadAttachments accepts 1 to 3 JPG files');
+    }
+    const form = new FormData();
+    for (const p of paths) {
+      const buf = fs.readFileSync(p);
+      form.append('file', new Blob([buf], { type: 'image/jpeg' }), path.basename(p));
+    }
+    const res = await fetch(`${this.baseURL}/openapi/v1/attachments`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${this.apiKey}` }, // let fetch set the multipart boundary
+      body: form,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error((data.error && data.error.message) || `Upload failed (${res.status})`);
+      err.response = { status: res.status, data };
+      throw err;
+    }
+    return data;
   }
 
   /** Send via paired phone — works globally. */

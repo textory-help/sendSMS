@@ -99,6 +99,7 @@ curl -X POST https://openapi.textory.io/openapi/v1/messages/phone \
 | `POST` | `/openapi/v1/messages/phone` | 폰 채널 발송 (전 세계) |
 | `POST` | `/openapi/v1/messages/web` | 웹 채널 발송 (한국 한정) |
 | `POST` | `/openapi/v1/messages/kakao` | 카카오 알림톡 (한국 한정) |
+| `POST` | `/openapi/v1/attachments` | MMS용 JPG 이미지 업로드 (≤ 3장, ≤ 1 MB) |
 | `GET`  | `/openapi/v1/messages/{id}` | 메시지 상태 조회 |
 | `GET`  | `/openapi/v1/senders` | 등록된 발신번호 목록 |
 | `GET`  | `/openapi/v1/account/balance` | 현재 크레딧 잔액 |

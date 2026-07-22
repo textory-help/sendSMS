@@ -7,7 +7,8 @@
   "scripts": {
     "phone": "node send-phone.js",
     "web": "node send-web.js",
-    "balance": "node get-balance.js"
+    "balance": "node get-balance.js",
+    "mms": "node send-mms.js"
   },
   "engines": {
     "node": ">=18"

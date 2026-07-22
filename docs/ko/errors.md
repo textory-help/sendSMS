@@ -26,7 +26,10 @@ HTTP 상태 코드와 `error.code` 조합으로 에러를 식별합니다.
 | `unsupported_country` | 웹/알림톡에 비한국 번호 전송 | 해외는 `/messages/phone` 사용 |
 | `sender_not_registered` | 웹/알림톡 발신번호 미승인 | 대시보드에서 등록·통신사 승인 대기 |
 | `contents_too_long` | 본문이 2000 bytes(LMS 한도) 초과 | 분할 발송 또는 MMS 사용 |
-| `attachment_too_large` | MMS 이미지 300 KB 초과 또는 포맷 불일치 | 압축 또는 JPG/PNG 변환 |
+| `unsupported_file_type` | 첨부가 JPG 가 아님 | JPG(`image/jpeg`) 로 변환 — JPG 만 허용 |
+| `attachments_too_large` | 첨부 합계 1 MB 초과 | 압축; 전체 파일 합계 ≤ 1 MB |
+| `too_many_attachments` | 첨부 3개 초과 | 메시지당 이미지 최대 3개 |
+| `invalid_attachment` | 첨부 `url` 누락 또는 외부 URL | `POST /openapi/v1/attachments` 로 업로드 후 반환된 `url` 사용 |
 | `invalid_reserved_at` | 과거 시점 또는 90일 초과 | 90일 이내 미래 ISO 8601 사용 |
 | `invalid_template` | 카카오 `templateCode` 미승인 | 카카오 비즈니스 센터 확인 |
 | `variables_mismatch` | 카카오 템플릿 변수 불일치 | 승인 템플릿에 맞게 조정 |
