@@ -40,7 +40,7 @@ Content-Type: application/json
 | `contents` | string | ✅ | UTF-8, 최대 2000자 |
 | `title` | string | ❌ | LMS/MMS (>80 bytes) 용 제목 |
 | `contentsType` | enum | ❌ | `sms`, `lms`, `mms` — 미지정 시 자동 판별 |
-| `attachments[]` | array | ❌ | MMS 이미지 — 먼저 `POST /openapi/v1/attachments` 로 업로드 후 반환된 `url` 전달. 최대 3개, 합계 ≤ 1 MB, JPG 만. 외부 URL 은 거부됨 |
+| `attachments[]` | array | ❌ | MMS 이미지 URL (권장 ≤ 3개). `POST /openapi/v1/attachments` 로 업로드해 hosted `url` 을 쓰거나, **또는** 직접 공개 HTTPS JPG URL 을 전달 — 페어링된 폰이 가져옴. 웹 채널과 달리 외부 URL **허용** |
 | `reservedAt` | ISO 8601 | ❌ | 예약 발송, 최대 90일 이후 |
 | `clientId` | string | 권장 | 멱등 키 (UUID 권장) |
 

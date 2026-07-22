@@ -41,7 +41,7 @@ Content-Type: application/json
 | `contents` | string | ✅ | UTF-8, up to 2000 chars |
 | `title` | string | ❌ | For LMS/MMS (>80 bytes) |
 | `contentsType` | enum | ❌ | `sms`, `lms`, `mms` — omit for auto |
-| `attachments[]` | array | ❌ | MMS images — upload via `POST /openapi/v1/attachments` first, then pass the returned `url`. Max 3, combined ≤ 1 MB, JPG only. External URLs are rejected. |
+| `attachments[]` | array | ❌ | MMS image URLs (recommend ≤ 3). Either upload via `POST /openapi/v1/attachments` for a hosted `url`, **or** pass your own public HTTPS JPG URL — the paired phone fetches it. Unlike the web channel, external URLs **are** allowed here. |
 | `reservedAt` | ISO 8601 | ❌ | Schedule delivery; max 90 days ahead |
 | `clientId` | string | recommended | Idempotency key (UUID recommended) |
 

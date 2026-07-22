@@ -387,9 +387,12 @@ components:
         attachments:
           type: array
           description: |
-            MMS attachments (max 3, total ≤ 1 MB, JPG only). Each entry must reference
-            a file previously uploaded via `POST /openapi/v1/attachments`. External URLs
-            are not allowed.
+            MMS image attachments (up to 3). Upload via `POST /openapi/v1/attachments`
+            to get a hosted `url` (JPG only, combined ≤ 1 MB).
+            **Web channel** (`/messages/web`): only textory-hosted URLs are accepted —
+            external URLs are rejected (`invalid_attachment`).
+            **Phone channel** (`/messages/phone`): a public HTTPS image URL is also
+            accepted — the paired phone fetches it.
           maxItems: 3
           items:
             type: object
