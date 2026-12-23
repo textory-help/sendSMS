@@ -74,7 +74,10 @@ export class TextoryClient {
     return this._postWithRetry('/openapi/v1/messages/web', this._withClientId(body));
   }
 
-  /** Send Kakao AlimTalk — Korea only, Phase 2. */
+  /**
+   * Send Kakao AlimTalk — Korea only. `contents` = approved template body with #{variables} filled in.
+   * Omit `buttons`: the template's registered buttons are attached automatically.
+   */
   sendKakao(body) {
     if (!body.senderKey || !body.templateCode) {
       throw new Error('body.senderKey and body.templateCode are required for kakao send');

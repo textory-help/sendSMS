@@ -169,13 +169,17 @@ paths:
   /openapi/v1/messages/kakao:
     post:
       tags: [Messages]
-      summary: Send KakaoTalk AlimTalk (Korea only, Phase 2)
+      summary: Send KakaoTalk AlimTalk (Korea only)
       description: |
-        Send KakaoTalk AlimTalk. Requires a template pre-approved by Kakao and
-        a bound `senderKey`. Charges are deducted from your account balance.
+        Send KakaoTalk AlimTalk. Requires a template approved by Kakao and registered
+        in your Textory account for the given `senderKey`. `contents` must be the template
+        body with every `#{variable}` filled in. Buttons registered on the template are
+        attached automatically when `buttons` is omitted. Charges are deducted from your
+        account balance when the message is accepted; delivery is asynchronous — check the
+        result with `GET /openapi/v1/messages/{id}`.
 
         **Required permission:** `kakao_send`
-        **Status:** Phase 2 — see [docs/kakao-send.md](https://github.com/textory/sendSMS/blob/main/docs/kakao-send.md)
+        See [docs/kakao-send.md](https://github.com/textory-help/sendSMS/blob/master/docs/kakao-send.md)
       operationId: sendKakaoMessage
       requestBody:
         required: true
@@ -432,15 +436,27 @@ components:
               description: KakaoTalk Biz Center sender key.
             templateCode:
               type: string
-              description: Pre-approved AlimTalk template code.
-            fallbackType:
+              description: Code of an approved AlimTalk template registered in your Textory account.
+            contents:
               type: string
-              enum: [none, sms, lms]
-              description: Fallback channel if AlimTalk delivery fails.
-              default: none
-            fallbackSender:
-              type: string
-              description: Required if `fallbackType != none`. Must be a registered sender.
+              description: |
+                Final message text — the approved template body with every `#{variable}`
+                replaced by its value. Must match the template exactly (line breaks included).
+            buttons:
+              type: array
+              description: |
+                Optional. Omit it: the buttons registered on the template are attached
+                automatically. If sent, they must match the template exactly.
+              items:
+                type: object
+                required: [type, name]
+                properties:
+                  type: { type: string, description: "Kakao button type, e.g. WL (web link), AL (app link), DS (delivery tracking), BK (bot keyword), MD (message delivery)" }
+                  name: { type: string }
+                  url_mobile: { type: string }
+                  url_pc: { type: string }
+                  scheme_ios: { type: string }
+                  scheme_android: { type: string }
 
     SendMessageResponse:
       type: object
@@ -494,7 +510,7 @@ components:
                 type: string
                 enum: [queued, sending, sent, delivered, failed]
               deliveredAt: { type: string, format: date-time, nullable: true }
-              errorMessage: { type: string, nullable: true }
+              errorMessage: { type: string, nullable: true, description: "Failure reason. For a failed AlimTalk recipient: '알림톡 발송 실패 (코드 N)' with Kakao's result code." }
 
     Sender:
       type: object

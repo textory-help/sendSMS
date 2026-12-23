@@ -1,20 +1,18 @@
 # 카카오 알림톡 — `POST /openapi/v1/messages/kakao`
 
-**🇰🇷 한국 전용. Phase 2 — Open API 에서는 아직 정식 공개 전입니다.**
+**🇰🇷 한국 전용.**
 
-카카오 알림톡은 카카오톡 앱 내에서 발송되는 브랜디드 메시지 채널입니다. SMS 보다 저렴하고 국내 수신자에게 신뢰도가 높지만, 카카오의 템플릿 심사로 인해 온보딩에 1–2주가 소요됩니다.
+카카오 알림톡은 카카오톡 앱 안에서 받는 정보성 메시지입니다. 모든 메시지는 카카오가 심사 · 승인한 템플릿을 따라야 합니다.
 
-## 사전 요구사항
+## 준비
 
-1. **카카오 비즈니스 채널** — [카카오 비즈니스 센터](https://business.kakao.com)에 등록된 사업자 채널
-2. **SenderKey (`senderKey`)** — 카카오가 채널별로 발급하는 키 (채널당 1개)
-3. **승인된 템플릿** — `{{변수}}` placeholder 를 포함해 사전 작성 후 카카오 승인 (영업일 기준 1–3일)
+1. [카카오 비즈니스 센터](https://business.kakao.com)에 등록된 **카카오톡 채널**
+2. 그 채널의 **발신 프로필 키(`senderKey`)** — Textory 에 등록([https://www.textory.io](https://www.textory.io) → **설정 → 카카오 채널**)
+3. Textory 에 등록된 **승인 템플릿**(같은 화면). 템플릿마다 템플릿 코드(`templateCode`), `#{변수}` 가 들어간 본문, (있으면) 버튼이 있습니다.
 4. Textory API 키에 **`kakao_send` 권한**
-5. Textory 계정에 **충분한 크레딧** (알림톡은 SMS 보다 저렴하지만 여전히 건당 차감)
+5. **충분한 크레딧** — 접수된 수신자마다 알림톡 단가가 차감됩니다.
 
-온보딩: [https://www.textory.io](https://www.textory.io) → **환경설정 → 카카오 채널**
-
-## 요청 (Phase 2 프리뷰)
+## 요청
 
 ```
 POST /openapi/v1/messages/kakao
@@ -22,16 +20,18 @@ Authorization: Bearer sk_live_xxx
 Content-Type: application/json
 ```
 
-| 필드 | 필수 | 비고 |
+| 필드 | 필수 | 설명 |
 |---|---|---|
-| `senderKey` | ✅ | 카카오 비즈니스 센터 발급 |
-| `templateCode` | ✅ | 승인된 템플릿 식별자 |
-| `recipients[]` | ✅ | 한국 번호만 |
-| `recipients[].variables` | 조건부 | 템플릿에 `{{placeholder}}` 가 있으면 필수 |
-| `contents` | ✅ | 승인된 템플릿 본문에 변수를 치환한 최종 문자열 |
-| `fallbackType` | ❌ | `none` \| `sms` \| `lms` — 알림톡 실패 시 대체 발송 |
-| `fallbackSender` | 조건부 | 등록된 발신번호. `fallbackType != none` 이면 필수 |
-| `clientId` | 권장 | 멱등성 |
+| `senderKey` | ✅ | Textory 에 등록한 카카오 채널의 발신 프로필 키 |
+| `templateCode` | ✅ | Textory 에 등록된 승인 템플릿 코드 |
+| `recipients[]` | ✅ | `[{ "phoneNumber": "010..." }]` — 한국 번호만 |
+| `contents` | ✅ | **실제로 보낼 최종 문구** — 승인 템플릿 본문의 `#{변수}` 를 모두 값으로 바꾼 것. 줄바꿈 · 띄어쓰기까지 템플릿과 **똑같아야** 합니다. |
+| `buttons[]` | ❌ | **보내지 마세요.** 템플릿에 등록된 버튼이 자동으로 붙습니다. 직접 보내면 템플릿 버튼과 종류 · 이름 · 링크가 정확히 같아야 합니다. |
+| `reservedAt` | ❌ | ISO 8601 — 예약 발송 |
+| `clientId` | 권장 | 중복 방지 키 |
+
+- 요청 1건 = 문구(`contents`) 1개입니다. 사람마다 `#{변수}` 값이 다르면 수신자별로 따로 요청하세요.
+- 템플릿은 그 `senderKey` 로 Textory 에 등록된 것이어야 합니다.
 
 ## 예제
 
@@ -40,26 +40,64 @@ curl -X POST https://openapi.textory.io/openapi/v1/messages/kakao \
   -H "Authorization: Bearer $TEXTORY_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "senderKey": "abc123...",
-    "templateCode": "TPL_ORDER_SHIPPED",
-    "recipients": [
-      { "phoneNumber": "+821012345678", "variables": { "orderNo": "A-1234", "carrier": "CJ" } }
-    ],
-    "contents": "[Alice Shop]\n주문 A-1234 (CJ)이(가) 출고되었습니다.",
-    "fallbackType": "sms",
-    "fallbackSender": "+821098765432"
+    "senderKey": "'"$TEXTORY_KAKAO_SENDER_KEY"'",
+    "templateCode": "ORDER_SHIPPED",
+    "recipients": [ { "phoneNumber": "01012345678" } ],
+    "contents": "[Alice Shop]\n주문 A-1234 상품이 출고되었습니다.\n택배사: CJ대한통운",
+    "clientId": "'"$(uuidgen)"'"
   }'
 ```
 
+이때 승인 템플릿 본문은 아래와 같습니다.
+
+```
+[Alice Shop]
+주문 #{주문번호} 상품이 출고되었습니다.
+택배사: #{택배사}
+```
+
+응답 `200` 은 **접수**되었다는 뜻이지 도착했다는 뜻이 아닙니다.
+
+```json
+{ "success": true, "data": { "messageId": "6b2b...", "status": "queued", "acceptedCount": 1, "rejectedCount": 0 } }
+```
+
+## 결과 확인
+
+알림톡은 비동기로 발송됩니다. 1~2분 뒤 `GET /openapi/v1/messages/{messageId}` 로 확인하세요.
+
+```json
+{
+  "recipients": [
+    { "phoneNumber": "01012345678", "status": "failed", "deliveredAt": null,
+      "errorMessage": "알림톡 발송 실패 (코드 3016)" }
+  ]
+}
+```
+
+| `status` | 뜻 |
+|---|---|
+| `queued` / `sending` | 아직 끝나지 않음 |
+| `delivered` | 카카오톡으로 도착 |
+| `failed` | 카카오가 거절 — `errorMessage` 에 카카오 결과 코드 |
+
+### `failed` 의 흔한 원인
+
+- `contents` 가 승인 템플릿과 다름(`#{...}` 가 그대로 남음 · 낱말 변경 · 줄바꿈 차이)
+- 버튼이 템플릿과 다름(직접 `buttons` 를 보냈을 때만 — 빼고 보내세요)
+- 그 `senderKey` 의 템플릿 코드가 아니거나, 승인되지 않은 템플릿
+- 수신자가 카카오톡을 쓰지 않거나 채널을 차단함
+
+크레딧은 접수 시점에 차감됩니다. 발송 실패 건은 `messageId` 와 함께 help@textory.io 로 문의해 주세요.
+
 ## 템플릿 승인 팁
 
-- 변수는 최소화 (`{{orderNo}}`, `{{name}}`). 변수 과다 템플릿은 반려됨
-- 마케팅 성격은 별도 **친구톡(Friend Talk)** 카테고리로 분리. 알림톡은 정보성만 허용
-- 승인된 템플릿은 수정 불가. 새로 만들어 기존 버전을 deprecate
+- 변수는 꼭 필요한 만큼만 쓰세요. 변수가 너무 많으면 반려됩니다.
+- 광고성 내용은 알림톡으로 보낼 수 없습니다(정보성만).
+- 승인된 템플릿은 고칠 수 없습니다 — 새로 등록하고 `templateCode` 를 바꾸세요.
 
 ## 링크
 
 - [카카오 알림톡 공식 문서](https://kakaobusiness.gitbook.io/main/ad/bizmessage/notice-friend)
 - [Textory 카카오 채널 설정](https://www.textory.io/setting-kakao)
-
-*본 엔드포인트는 추후 정식 출시를 대비한 문서입니다. Early access 문의: help@textory.io*
+- 예제 코드: [`examples/`](../../examples) — 언어마다 `send-kakao`

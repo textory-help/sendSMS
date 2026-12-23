@@ -8,7 +8,8 @@
     "phone": "node send-phone.js",
     "web": "node send-web.js",
     "balance": "node get-balance.js",
-    "mms": "node send-mms.js"
+    "mms": "node send-mms.js",
+    "kakao": "node send-kakao.js"
   },
   "engines": {
     "node": ">=18"

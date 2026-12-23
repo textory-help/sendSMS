@@ -67,7 +67,7 @@ See channel-specific docs:
 
 - [Phone send](./docs/phone-send.md)
 - [Web send](./docs/web-send.md) *(KR only)*
-- [KakaoTalk AlimTalk](./docs/kakao-send.md) *(KR only, Phase 2)*
+- [KakaoTalk AlimTalk](./docs/kakao-send.md) *(KR only)*
 
 ## Core Documentation
 

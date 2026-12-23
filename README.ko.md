@@ -66,7 +66,7 @@ curl -X POST https://openapi.textory.io/openapi/v1/messages/phone \
 
 - [폰 발송](./docs/ko/phone-send.md)
 - [웹 발송](./docs/ko/web-send.md) *(한국 전용)*
-- [카카오 알림톡](./docs/ko/kakao-send.md) *(한국 전용, Phase 2)*
+- [카카오 알림톡](./docs/ko/kakao-send.md) *(한국 전용)*
 
 ## 핵심 문서
 
